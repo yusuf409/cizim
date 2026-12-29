@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Çizim Defterim</title>
+<meta name="claude:search" content="Çocuklar için Türkçe çizim öğretme uygulaması. Bir resme dokunulur, kalemin çizişi adım adım video gibi izlenir ve her adımın ayrıntılı anlatımı okunur.">
+<style>
+:root{--bg:#dfeaf4;--card:#fff;--ink:#22304a;--hot:#e2403a;--btn:#ffd23f;--on:#22304a;--line:#d8e3ef;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#17202f;--card:#222e43;--ink:#eef3fb;--line:#33425c;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#17202f;--card:#222e43;--ink:#eef3fb;--line:#33425c;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:16px}h1,h2{margin:.2em 0 .5em;font-weight:800}
+#gal{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+button{font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:10px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--hot)}
+svg{display:block;width:100%;background:#fff;border-radius:8px}
+#stage{border:2px solid var(--ink);border-radius:10px;background:#fff;background-image:linear-gradient(#e3edf7 1px,transparent 1px),linear-gradient(90deg,#e3edf7 1px,transparent 1px);background-size:10% 10%}
+#stage svg{background:none}
+.row{display:flex;gap:8px;margin:10px 0}.row button{flex:1}#play{background:var(--btn);color:var(--on)}
+#text{background:var(--card);padding:14px 16px;border-radius:12px}
+[hidden]{display:none!important}
+</style></head><body><main>
+<section id="home"><h1>Ne çizmek istersin?</h1><div id="gal"></div></section>
+<section id="lesson" hidden>
+<button id="back">Resimlere dön</button>
+<h2 id="name"></h2>
+<div id="stage"><svg id="s" viewBox="0 0 400 400" role="img" aria-label="Çizim alanı"></svg></div>
+<div class="row"><button id="prev">Geri</button><button id="play">Durdur</button><button id="next">İleri</button></div>
+<div class="row"><button id="slow">Hız: normal</button><button id="say">Sesli oku</button></div>
+<div id="text" aria-live="polite"><h2 id="title"></h2><p id="desc"></p></div>
+</section></main>
+<script>
+const E=(x,y,a,b=a)=>`M${x} ${y-b}a${a} ${b} 0 1 1 -.1 0Z`;
+const tip="Kalemi hafif tut; yanlış olursa kolayca silersin.";
+const L=[
+{n:"Kedi",s:[
+["Kafayı çiz","Kâğıdın ortasının biraz üstüne, yanlara doğru hafif basık büyük bir yuvarlak çiz. En tepeden başla, saat yönünde dön. Altında gövde için yer kalsın. "+tip,[E(200,150,90,78)]],
+["Kulaklar","Kafanın sol üstünden yukarı sivri bir çizgi çıkar, sonra aşağı indir. Aynısını sağda yap. İçlerine daha küçük birer üçgen koy.",["M125 107L120 40L175 76","M225 76L280 40L275 107","M133 92L131 58L160 75","M240 75L269 58L267 92"]],
+["Gözler","Kafanın tam ortası hizasına iki dik oval çiz. Aralarında bir göz daha sığacak kadar boşluk olsun. İçlerine koyu bebek, bebeklerin üstüne minik beyaz nokta bırak.",[E(165,140,13,18),E(235,140,13,18),E(167,143,6,10),E(233,143,6,10)]],
+["Burun ve ağız","Gözlerin arasının altına ters duran küçük bir üçgen yap. Ucundan kısa bir çizgi indir, iki yana gülümseyen kıvrımlar çiz.",["M190 170L210 170L200 181Z","M200 181V190Q188 204 174 192","M200 190Q212 204 226 192"]],
+["Bıyıklar","Her yanağa üç uzun çizgi çek. Çizgiyi tek hamlede, hızlıca çek; böylece daha düzgün olur.",["M145 172L70 160","M145 184L68 186","M147 196L78 214","M255 172L330 160","M255 184L332 186","M253 196L322 214"]],
+["Gövde","Çenenin iki yanından aşağı doğru dışa kavisli iki çizgi indir ve altta birleştir. Armut şekli gibi düşün.",["M150 215Q105 300 145 345Q200 362 255 345Q295 300 250 215"]],
+["Patiler ve kuyruk","Altta iki küçük oval pati çiz, içlerine ikişer parmak çizgisi koy. Sağ yandan yukarı kıvrılan kalın bir kuyruk ekle.",[E(172,343,24,15),E(228,343,24,15),"M166 345v12M178 345v12M222 345v12M234 345v12","M268 325Q345 335 335 250Q332 225 312 235Q322 300 262 298"]]],
+c:[[E(200,150,90,78)+"M150 215Q105 300 145 345Q200 362 255 345Q295 300 250 215Z","#f6b25e"],["M125 107L120 40L175 76ZM225 76L280 40L275 107Z","#f6b25e"],["M133 92L131 58L160 75ZM240 75L269 58L267 92ZM190 170L210 170L200 181Z","#f48ca0"],[E(165,140,13,18)+E(235,140,13,18),"#a8d86e"]]},
+{n:"Ev",s:[
+["Duvarlar","Kâğıdın alt yarısına büyük bir kare çiz. Önce yerdeki çizgiyi, sonra iki yanı, en son üstü çek. Çizgiler dik dursun.",["M90 340H310V180H90Z"]],
+["Çatı","Karenin sol üst köşesinden ortanın yukarısına eğik bir çizgi çık, sonra sağ köşeye in. Çatı duvardan biraz taşsın.",["M65 180L200 60L335 180Z"]],
+["Kapı","Alt çizginin ortasına uzun bir dikdörtgen koy. Sağ tarafına küçük yuvarlak bir tokmak ekle.",["M175 340V255H225V340",E(214,300,4)]],
+["Pencereler","Kapının iki yanına eşit büyüklükte kareler çiz. İçlerine bir artı işareti yap.",["M110 215h45v45h-45ZM132 215v45M110 237h45","M245 215h45v45h-45ZM267 215v45M245 237h45"]],
+["Baca ve duman","Çatının sağına bir baca dikdörtgeni çiz; altı çatıya değsin. Üstüne giderek büyüyen yuvarlak dumanlar ekle.",["M255 111V75H285V137",E(280,52,10),E(302,35,14)]],
+["Güneş ve çimen","Sol üst köşeye yuvarlak bir güneş ve etrafına kısa ışınlar çiz. Yere zikzaklarla çimen yap.",[E(60,60,26),"M60 20V8M60 100v12M20 60H8M100 60h12M32 32l-9-9M88 88l9 9M88 32l9-9M32 88l-9 9","M20 355l12-15 12 15 12-15 12 15M320 355l12-15 12 15 12-15 12 15"]]],
+c:[["M90 340H310V180H90Z","#ffe3a3"],["M65 180L200 60L335 180Z","#e8655a"],["M175 340V255H225V340Z","#a8714a"],["M110 215h45v45h-45ZM245 215h45v45h-45Z","#9fd3f5"],[E(60,60,26),"#ffd23f"]]},
+{n:"Balık",s:[
+["Gövde","Soldaki burun noktasından başla. Üstten yay gibi sağa git, sonra alttan aynı yayla başladığın yere dön. Limon şekli gibi olsun.",["M70 200Q180 80 300 200Q180 320 70 200Z"]],
+["Kuyruk","Gövdenin sağ ucundan yukarı ve aşağı açılan iki çizgi çek, uçlarını içe doğru kıvrımla birleştir.",["M300 200L360 140Q335 200 360 260Z"]],
+["Yüzgeçler","Üste küçük bir tepe, alta da daha küçük bir tepe çiz. İçlerine ince çizgiler koy.",["M150 148Q190 90 235 150","M165 256Q190 305 225 254","M180 135l5 -16M205 137l8 -14"]],
+["Yüz","Burna yakın büyük bir göz ve içine bebek çiz. Altına küçük gülen ağız yap. Gözün arkasına solungaç yayı çek.",[E(120,180,16),E(117,182,7),"M76 210Q95 222 108 210","M148 158Q175 200 148 242"]],
+["Pullar ve baloncuklar","Gövdeye yan yana U harfi gibi küçük yaylar diz. Ağzın önüne büyüyen üç baloncuk çiz.",["M180 180q18 18 0 36M215 170q18 18 0 36M215 206q18 18 0 36M250 186q18 18 0 36",E(55,170,8),E(42,135,12),E(55,90,17)]]],
+c:[["M70 200Q180 80 300 200Q180 320 70 200Z","#ff9f43"],["M300 200L360 140Q335 200 360 260Z","#ff6b4a"],["M150 148Q190 90 235 150ZM165 256Q190 305 225 254Z","#ff6b4a"],[E(120,180,16),"#fff"]]},
+{n:"Çiçek",s:[
+["Orta","Kâğıdın üst kısmının ortasına küçük bir daire çiz. Yapraklar etrafına geleceği için çok büyük olmasın.",[E(200,140,35)]],
+["Taç yapraklar","Üst, alt, sağ ve sola birer uzun oval yaprak çiz. Sonra aralara dört tane daha ekle. Hepsi ortaya değsin.",[E(200,70,24,35),E(200,210,24,35),E(130,140,35,24),E(270,140,35,24),E(150,90,26),E(250,90,26),E(150,190,26),E(250,190,26)]],
+["Sap","En alttaki yapraktan aşağıya hafif kavisli iki yan yana çizgi indir.",["M193 245Q180 310 195 375","M207 245Q195 310 209 375"]],
+["Yapraklar","Sapın iki yanına ucu sivri yapraklar çiz ve ortalarından birer damar çizgisi geçir.",["M190 310Q130 260 90 300Q135 345 190 310L120 302","M202 335Q260 280 310 315Q265 370 202 335L280 320"]]],
+c:[[[E(200,70,24,35),E(200,210,24,35),E(130,140,35,24),E(270,140,35,24),E(150,90,26),E(250,90,26),E(150,190,26),E(250,190,26)].join(""),"#f58ab5"],[E(200,140,35),"#ffd23f"],["M190 310Q130 260 90 300Q135 345 190 310ZM202 335Q260 280 310 315Q265 370 202 335Z","#7cc36a"]]},
+{n:"Kelebek",s:[
+["Gövde ve baş","Tam ortaya dik, ince uzun bir oval çiz. Üstüne küçük bir yuvarlak baş koy.",[E(200,220,12,75),E(200,128,20)]],
+["Antenler","Başın üstünden iki yana kıvrılan ince çizgiler çek, uçlarına minik toplar koy.",["M192 110Q180 60 150 55","M208 110Q220 60 250 55",E(148,55,7),E(252,55,7)]],
+["Üst kanatlar","Gövdeden yukarı ve dışa büyük bir kavis çiz, sonra gövdenin ortasına dön. Önce solu, sonra aynısını sağda yap. İki taraf ayna gibi olsun.",["M189 170C80 40 0 130 70 200Q110 235 188 215","M211 170C320 40 400 130 330 200Q290 235 212 215"]],
+["Alt kanatlar","Üst kanatların altına daha küçük, yuvarlak iki kanat çiz.",["M188 225C90 225 70 330 130 340Q175 345 190 270","M212 225C310 225 330 330 270 340Q225 345 210 270"]],
+["Süsler","Kanatlara iki tarafta aynı yere gelecek şekilde daireler çiz. Yüzüne iki göz ve gülümseme ekle.",[E(105,160,24),E(295,160,24),E(135,290,17),E(265,290,17),E(193,125,3),E(207,125,3),"M192 135q8 7 16 0"]]],
+c:[["M189 170C80 40 0 130 70 200Q110 235 188 215ZM211 170C320 40 400 130 330 200Q290 235 212 215Z","#8ec5ff"],["M188 225C90 225 70 330 130 340Q175 345 190 270ZM212 225C310 225 330 330 270 340Q225 345 210 270Z","#c39bf0"],[E(105,160,24)+E(295,160,24)+E(135,290,17)+E(265,290,17),"#ffd23f"]]},
+{n:"Roket",s:[
+["Gövde","En tepedeki noktadan sola doğru kavisle aşağı in, sonra aynı kavisi sağda yap. Altını düz bir çizgiyle kapat.",["M200 40Q115 130 150 290H250Q285 130 200 40Z"]],
+["Burun çizgisi","Tepenin biraz altından bir yandan öbür yana hafif kavisli çizgi çek.",["M160 100Q200 118 240 100"]],
+["Pencere","Gövdenin ortasına bir daire, onun içine daha küçük bir daire çiz.",[E(200,170,34),E(200,170,24)]],
+["Kanatlar","Alt iki yana dışarı ve aşağı sarkan sivri kanatlar ekle. İkisi aynı boyda olsun.",["M147 220Q90 260 95 325L152 290","M253 220Q310 260 305 325L248 290"]],
+["Ateş ve yıldızlar","Altına dalgalı alevler çiz, içine küçük bir alev daha koy. Gökyüzüne artı şeklinde yıldızlar serp.",["M165 290Q150 340 180 335Q185 385 200 390Q215 385 220 335Q250 340 235 290","M182 290Q180 330 200 350Q220 330 218 290","M60 80v30M45 95h30M330 60v30M315 75h30M340 200v20M330 210h20"]]],
+c:[["M200 40Q115 130 150 290H250Q285 130 200 40Z","#e6ecf5"],["M160 100Q178 62 200 40Q222 62 240 100Q200 118 160 100ZM147 220Q90 260 95 325L152 290ZM253 220Q310 260 305 325L248 290Z","#e8655a"],[E(200,170,24),"#9fd3f5"],["M165 290Q150 340 180 335Q185 385 200 390Q215 385 220 335Q250 340 235 290Z","#ffb52e"]]}
+];
+const two=(x,y,a,b)=>[E(x,y,a,b),E(400-x,y,a,b)];
+const round=(r,y=110,x=120)=>two(x,y,r);
+const point=["M115 150L110 55L180 115","M220 115L290 55L285 150"];
+const nose=[E(200,225,13,9),"M200 234v14q-15 18-32 2M200 248q15 18 32 2"];
+const beak=["M175 220L200 205L225 220L200 245Z","M175 220H225"];
+const A=[
+["Kedi","#f6b25e",point,[...nose,"M140 230L70 220M140 245L75 260M260 230L330 220M260 245L325 260"]],
+["Köpek","#d9a066",["M125 135C60 100 40 240 100 245Q120 200 125 135","M275 135C340 100 360 240 300 245Q280 200 275 135"],[...nose,"M188 262q12 35 24 0"]],
+["Ayı","#b98258",round(35),[E(200,240,45,35),...nose]],
+["Tavşan","#eadfd8",two(160,70,24,65),[...nose,"M192 262v18h16v-18"]],
+["Panda","#ffffff",round(32),[...two(163,188,24,30),...nose]],
+["Koala","#b9c2cc",round(48,135,100),[E(200,222,20,32),"M175 265q25 15 50 0"]],
+["Fare","#c9c9d2",round(48,105),[...nose,"M150 235L90 230M250 235L310 230"]],
+["Domuz","#f6a9b8",point,[E(200,230,38,27),E(187,230,5,9),E(213,230,5,9),"M175 265q25 18 50 0"]],
+["Kurbağa","#8ecf6a",round(34,118,150),["M140 235q60 50 120 0",E(188,215,3),E(212,215,3)]],
+["Aslan","#ffcf5c",["M200 70L235 95L280 85L290 125L330 145L310 185L335 225L300 250L305 295L260 285L235 320L200 295L165 320L140 285L95 295L100 250L65 225L90 185L70 145L110 125L120 85L165 95Z"],nose],
+["Tilki","#f28c45",point,[...nose,"M102 215Q160 215 200 285Q240 215 298 215"]],
+["Maymun","#b5835a",round(38,195,90),[E(200,242,55,38),...nose]],
+["İnek","#f4f4f4",["M125 135Q60 110 55 160Q95 185 112 165","M275 135Q340 110 345 160Q305 185 288 165","M150 120Q120 80 145 55M250 120Q280 80 255 55"],[E(200,245,55,32),E(180,245,7,10),E(220,245,7,10)]],
+["Civciv","#ffe25c",["M200 112Q165 65 195 55M200 112Q210 55 235 65"],beak],
+["Penguen","#8fa9c9",["M105 250Q60 290 75 330L130 275","M295 250Q340 290 325 330L270 275"],["M200 160C150 110 100 170 130 245Q200 310 270 245C300 170 250 110 200 160",...beak]]];
+const X=[[""],
+["şapkalı","Şapka","Başın tepesine yatay bir çizgi çek, üstüne uzun bir dikdörtgen kur.","M140 118H260M165 118V45H235V118","M165 100H235"],
+["taçlı","Taç","Başın üstüne üç sivri uçlu bir taç çiz, uçlarına minik toplar koy.","M150 120L145 60L175 90L200 45L225 90L255 60L250 120Z",E(145,55,6),E(200,40,6),E(255,55,6)],
+["gözlüklü","Gözlük","Her gözün etrafına büyük bir daire çiz ve ikisini bir köprüyle birleştir.",E(163,185,30),E(237,185,30),"M193 185h14M133 182L103 170M267 182L297 170"],
+["fiyonklu","Fiyonk","Sağ üste iki yana açılan iki üçgen ve ortasına bir düğüm çiz.","M265 125L225 100V150ZM265 125L305 100V150Z",E(265,125,10)],
+["papyonlu","Papyon","Çenenin hemen altına uçları birbirine bakan iki üçgen çiz.","M200 305L150 280V335ZM200 305L250 280V335Z",E(200,305,11)],
+["balonlu","Balon","Sağ üste oval bir balon çiz ve dalgalı bir ip sarkıt.",E(355,85,32,40),"M355 125q-20 40 0 80t-10 90"],
+["çiçekli","Çiçek","Sol üste küçük bir daire ve etrafına beş yaprak çiz.",E(120,125,11),E(120,102,11),E(142,118,11),E(134,144,11),E(106,144,11),E(98,118,11)],
+["yıldızlı","Yıldız","Sol üst köşeye elini kaldırmadan beş köşeli bir yıldız çiz.","M55 30L72 80L28 48H82L38 80Z"],
+["atkılı","Atkı","Çenenin altına kalın bir atkı ve aşağı sarkan ucunu çiz.","M125 275Q200 320 275 275L285 300Q200 350 115 300Z","M235 322L250 385H285L265 312"]];
+A.forEach(([ad,renk,ek,yuz])=>X.forEach(([sif,et,soz,...yol])=>{
+ const bas=E(200,200,100,90),s=[
+ ["Kafa","Kâğıdın ortasına büyük, yanlara doğru hafif geniş bir yuvarlak çiz. En tepeden başla ve yavaşça dön. "+tip,[bas]],
+ [ad+" özellikleri","Şimdi onu "+ad.toLocaleLowerCase("tr")+" yapan kulak, tüy ya da kanatları çiz. Kırmızı çizgiyi izle; önce bir tarafı, sonra karşısını aynı boyda yap.",ek],
+ ["Gözler","Yüzün ortasına, aynı hizada iki oval göz çiz. İçlerine birer küçük bebek koy.",[...two(163,185,11,15),...two(166,188,5,7)]],
+ ["Yüz","Gözlerin altına burnu ya da gagayı, sonra ağzı ve diğer ayrıntıları çiz. Küçük parçaları acele etmeden yap.",yuz]];
+ if(et)s.push([et,soz,yol]);
+ L.push({g:ad,n:sif?sif[0].toLocaleUpperCase("tr")+sif.slice(1)+" "+ad.toLocaleLowerCase("tr"):ad+" yüzü",s,c:[[bas,renk]]});
+}));
+const $=i=>document.getElementById(i),S=$("s");
+const P=(d,col="#22304a",fill="none",o=1)=>`<path d="${d}" fill="${fill}" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`;
+const fills=l=>l.c.map(([d,c])=>P(d,"none",c,.85)).join("");
+let l,i=0,raf,playing=true,speed=1;
+L.forEach(x=>{const b=document.createElement("button");b.innerHTML=`<svg viewBox="0 0 400 400" aria-hidden="true">${fills(x)}${x.s.flatMap(s=>s[2]).map(d=>P(d)).join("")}</svg>${x.n}`;b.onclick=()=>{l=x;$("home").hidden=true;$("lesson").hidden=false;$("name").textContent=x.n+" çiziyoruz";go(0);scrollTo(0,0)};b.dataset.g=x.g||"Karışık";$("gal").append(b)});
+const sec=document.createElement("select");sec.setAttribute("aria-label","Resim türü");sec.style.cssText="width:100%;font:inherit;padding:10px;border-radius:12px;margin-bottom:14px";
+["Hepsi ("+L.length+" resim)","Karışık",...A.map(a=>a[0])].forEach((t,k)=>sec.add(new Option(t,k?t:"")));
+sec.onchange=()=>[...$("gal").children].forEach(b=>b.hidden=!!sec.value&&b.dataset.g!=sec.value);$("gal").before(sec);
+function go(n){
+ cancelAnimationFrame(raf);speechSynthesis?.cancel();
+ i=Math.max(0,Math.min(n,l.s.length));
+ const last=i==l.s.length;
+ const [t,d,now]=last?["Boyama zamanı","Şimdi renklendir. Kenarlardan başlayıp içe doğru, hep aynı yönde boya. Buradaki renkleri kullanabilirsin ya da kendi renklerini seç. Bitince köşeye adını yazmayı unutma!",[]]:l.s[i];
+ $("title").textContent=(i+1)+"/"+(l.s.length+1)+": "+t;$("desc").textContent=d;
+ S.innerHTML=(last?fills(l):"")+l.s.slice(0,i).flatMap(s=>s[2]).map(x=>P(x)).join("")+now.map(x=>P(x,"#e2403a")).join("")+'<g id="pen" hidden><path d="M0 0l8-20 36-36 13 13-36 36Z" fill="#ffd23f" stroke="#22304a" stroke-width="2"/></g>';
+ const ps=[...S.querySelectorAll("path")].filter(p=>p.getAttribute("stroke")=="#e2403a");
+ const len=ps.map(p=>p.getTotalLength()),total=len.reduce((a,b)=>a+b,0);
+ ps.forEach((p,k)=>{p.style.strokeDasharray=len[k];p.style.strokeDashoffset=len[k];p.style.opacity=0});
+ let done=0,prev,wait=0;
+ playing=true;label();
+ function frame(ts){
+  const dt=prev?Math.min(ts-prev,50):0;prev=ts;
+  if(playing){if(done<total)done=Math.min(total,done+dt*.18*speed);else wait+=dt}
+  let rest=done,pen=null;
+  ps.forEach((p,k)=>{const v=Math.min(rest,len[k]);rest-=v;p.style.opacity=v>0?1:0;p.style.strokeDashoffset=len[k]-v;if(v>0&&v<len[k])pen=p.getPointAtLength(v)});
+  const g=S.querySelector("#pen");g.toggleAttribute("hidden",!pen);g.style.display=pen?"":"none";
+  if(pen)g.setAttribute("transform",`translate(${pen.x} ${pen.y})`);
+  if(wait>3500/speed){if(!last)return go(i+1);playing=false;label();return}
+  raf=requestAnimationFrame(frame)}
+ raf=requestAnimationFrame(frame)}
+function label(){$("play").textContent=playing?"Durdur":"Oynat"}
+$("play").onclick=()=>{if(!playing&&i==l.s.length)return go(0);playing=!playing;label()};
+$("prev").onclick=()=>go(i-1);$("next").onclick=()=>go(i+1);
+$("slow").onclick=e=>{speed=speed==1?.5:1;e.target.textContent="Hız: "+(speed==1?"normal":"yavaş")};
+$("say").onclick=()=>{if(!window.speechSynthesis)return;playing=false;label();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance($("desc").textContent);u.lang="tr-TR";speechSynthesis.speak(u)};
+$("back").onclick=()=>{cancelAnimationFrame(raf);window.speechSynthesis?.cancel();$("lesson").hidden=true;$("home").hidden=false};
+</script></body></html>
